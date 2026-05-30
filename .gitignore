@@ -1,0 +1,15 @@
+output/
+
+# MATLAB autosaves and temporary files
+*.asv
+*.m~
+*.mex*
+*.slxc
+*.fig
+
+# Local/editor state
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
