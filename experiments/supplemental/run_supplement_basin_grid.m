@@ -1,7 +1,7 @@
 %RUN_SUPPLEMENT_BASIN_GRID Deterministic basin-of-attraction scans.
 
 clc;
-rootDir = fileparts(fileparts(mfilename('fullpath')));
+rootDir = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 addpath(genpath(fullfile(rootDir, 'src')));
 
 cfg = defaultConfig('rich', rootDir);

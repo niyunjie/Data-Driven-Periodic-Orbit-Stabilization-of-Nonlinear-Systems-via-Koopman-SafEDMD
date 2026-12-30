@@ -1,7 +1,7 @@
 %RUN_SUPPLEMENT_ALL Run all supplemental experiments.
 
 clc;
-rootDir = fileparts(fileparts(mfilename('fullpath')));
+rootDir = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 addpath(genpath(fullfile(rootDir, 'src')));
 
 scripts = {
@@ -16,5 +16,5 @@ for i = 1:numel(scripts)
     fprintf('\n============================================================\n');
     fprintf('Running %s (%d/%d)\n', scripts{i}, i, numel(scripts));
     fprintf('============================================================\n');
-    run(fullfile(rootDir, 'experiments', [scripts{i} '.m']));
+    run(fullfile(rootDir, 'experiments', 'supplemental', [scripts{i} '.m']));
 end

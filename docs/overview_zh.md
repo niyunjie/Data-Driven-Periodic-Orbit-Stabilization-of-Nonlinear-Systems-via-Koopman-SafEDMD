@@ -1,6 +1,6 @@
 # 从周期轨道到截面反馈
 
-[英文简介](research_brief.pdf) · [完整方法与对照](method.md) · [汇总表](../results/comparison.csv) · [逐次试验](../results/trials.csv) · [径向收缩证明](../verification/README.md)
+[目录说明](file_structure_zh.md) · [英文简介](research_brief.pdf) · [完整方法与对照](method.md) · [汇总表](../results/comparison.csv) · [逐次试验](../results/trials.csv) · [径向收缩证明](../verification/README.md)
 
 **预测下一次穿越更准，闭环就一定更稳定吗？** 这个项目用同一批数据、同一个二次提升模型和相同的测试初值，比较在不同坐标中设计反馈会发生什么。
 
@@ -43,7 +43,7 @@ returns = run_demo();
 - `run_comparison` 覆盖五个系统、六组种子、八种策略，共 1,200 个配对初值、9,600 条仿真记录。前三组用于探索，后三组单独报告。每个系统每组有 240 个训练返回、120 个验证返回、40 个测试初值。
 - 以 `reducedCount` 为准。12 次返回内无逃逸，末次误差同时小于系统容差和初始误差的十分之一。一个训练模型对应多个测试初值，不能把所有记录当作独立拟合。
 - Halvorsen 中，切空间反馈加输入修正后达标数从 59 增至 69，逃逸数也从 19 增至 21。受迫 Van der Pol 修正参考点后各方法均为 0/120。详见[完整对照](method.md)。
-- `run_quick`、`run_full`、`run_rich` 会用额外非线性仿真筛选字典和增益。新结果写入 `output/v2/`。旧版 [28 系统表](rich_results_summary.md)供查档，其中受迫 Van der Pol 的参考点未满足周期条件。
+- `run_quick`、`run_full`、`run_rich` 会用额外非线性仿真筛选字典和增益。新结果写入 `output/v2/`。旧版 [28 系统表](archive/rich_results_summary.md)供查档，其中受迫 Van der Pol 的参考点未满足周期条件。
 
 ## 理论结论适用到哪里
 

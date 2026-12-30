@@ -1,6 +1,6 @@
 clear; clc;
 
-rootDir = fileparts(fileparts(mfilename('fullpath')));
+rootDir = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 addpath(genpath(fullfile(rootDir, 'src')));
 
 suite = runExperimentSuite('quick', {'van_der_pol'});

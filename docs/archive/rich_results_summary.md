@@ -1,30 +1,30 @@
 # Rich 主实验结果总结
 
-> **原版资料**　本文对应旧版实验（代码 `6688efa`）。本轮结果见[中文导读](overview_zh.md)和[配对实验](method.md)。旧路径仅用于查档，新筛选结果写入 `output/v2/`。有限采样得到的小增益裕度只用于诊断。
+> **原版资料**　本文对应旧版实验（代码 `6688efa`）。本轮结果见[中文导读](../overview_zh.md)和[配对实验](../method.md)。旧模型和配图仅在本地 `data/legacy/` 保存。新筛选结果写入 `output/v2/`。有限采样得到的小增益裕度只用于诊断。
 >
 > **目标点修正**　旧 `forced_vdp` 参考点的零输入返回偏差约为 2.443，旧表对应行不能用于评价稳定化。修正后的独立对照中，八种策略各为 0/120。
 
-本文件是 `output/rich/` 主实验结果的中文总结。已根据 `output/rich/results_summary_all.csv` 检查各类别数量和关键指标，当前总表与已保存的 per-system `.mat` 结果口径一致。
+本文件是 `data/legacy/rich/` 主实验结果的中文总结。已根据 `data/legacy/rich/results_summary_all.csv` 检查各类别数量和关键指标，当前总表与已保存的 per-system `.mat` 结果口径一致。
 
 ## 运行入口
 
-主实验由以下脚本生成或重建：
+当前脚本按实验类别运行和重建新结果，配置与这份历史记录存在差异。
 
-- `experiments/run_rich_unstable_cycles.m`
-- `experiments/run_rich_classical.m`
-- `experiments/run_rich_forced.m`
-- `experiments/run_rich_chaotic.m`
-- `experiments/run_rich_chaotic_extra.m`
-- `experiments/run_rich_more.m`
-- `experiments/rebuild_rich_summary.m`
+- `experiments/rich/run_rich_unstable_cycles.m`
+- `experiments/rich/run_rich_classical.m`
+- `experiments/rich/run_rich_forced.m`
+- `experiments/rich/run_rich_chaotic.m`
+- `experiments/rich/run_rich_chaotic_extra.m`
+- `experiments/rich/run_rich_more.m`
+- `experiments/rich/rebuild_rich_summary.m`
 
 主要结果文件：
 
-- `output/rich/results_summary_all.csv`
-- `output/rich/results_all.mat`
-- `output/rich/tables/radius_sweep_all.csv`
-- `output/rich/figures/summary_success.png`
-- `output/rich/figures/summary_success_by_category.png`
+- `data/legacy/rich/results_summary_all.csv`
+- `data/legacy/rich/*_result.mat`
+- `data/legacy/rich/tables/radius_sweep_all.csv`
+- `data/legacy/rich/figures/summary_success.png`
+- `data/legacy/rich/figures/summary_success_by_category.png`
 
 ## 实验分类
 
@@ -78,7 +78,7 @@
 
 这一组可以作为论文第 5 章的核心表格。它直接说明：在一系列开环不稳定周期轨道上，反馈控制使 Poincare 截面误差收敛，并且满足采样诊断。
 
-详细说明见 `docs/unstable_cycles_notes.md`。
+详细说明见 [unstable_cycles_notes.md](unstable_cycles_notes.md)。
 
 ## 经典自激振子结果
 
@@ -94,7 +94,7 @@
 
 这组结果说明：控制器不会破坏已有稳定极限环，并且在不同非线性强度的 Van der Pol/Rayleigh 振子上保持稳定。
 
-详细说明见 `docs/classical_oscillators_notes.md`。
+详细说明见 [classical_oscillators_notes.md](classical_oscillators_notes.md)。
 
 ## 受迫周期响应结果
 
@@ -110,7 +110,7 @@
 
 前四个系统说明方法可以用于周期受迫系统的固定相位截面；`forced_vdp` 的旧参考点并非固定点，旧指标仅留档。
 
-详细说明见 `docs/forced_response_notes.md`。
+详细说明见 [forced_response_notes.md](forced_response_notes.md)。
 
 ## 混沌 UPO 结果
 
@@ -128,13 +128,13 @@
 
 Rossler 系列支持“混沌吸引子中的局部 UPO 可以被稳定”这一论断。Lorenz、Halvorsen 和 Sprott 需要谨慎解释：它们不推翻理论，而是说明当前局部模型和残差界没有满足理论假设。
 
-详细说明见 `docs/chaotic_upo_notes.md`。
+详细说明见 [chaotic_upo_notes.md](chaotic_upo_notes.md)。
 
 ## 图像说明
 
 每个系统的主图位于：
 
-- `output/rich/figures/<category>/`
+- `data/legacy/rich/figures/<category>/`
 
 每个系统通常有：
 
@@ -145,7 +145,7 @@ Rossler 系列支持“混沌吸引子中的局部 UPO 可以被稳定”这一�
 - `*_radius_sweep.png`：不同初始半径下的开环/闭环成功率。
 - `*_dictionary.png`：不同字典的验证误差、筛选成功率和 `rho(A_K)`。
 
-更详细的读图说明见 `docs/figure_guide_zh.md`。
+更详细的读图说明见 [figure_guide_zh.md](figure_guide_zh.md)。
 
 ## 论文写法建议
 

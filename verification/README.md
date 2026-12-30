@@ -2,7 +2,7 @@
 
 For the eleven scalar gains in [radial_inputs.csv](radial_inputs.csv), the **ideal** return satisfies $|\xi^+|\le 0.45|\xi|$ on each listed test interval. These coefficients were fitted in the original `rich` experiments. They are frozen here so the calculation is independent of later changes to gain selection. This result uses the known differential equations. It covers neither the quadratic feedback in the demo nor any of the chaotic examples.
 
-Run `python verification/verify_radial.py` from the repository root with Python 3.10 or newer. The standard library suffices. The script checks parameter inequalities, bounds definite integrals by rational sums and writes [radial_bounds.csv](radial_bounds.csv). An optional `--cycle .` check requires `h5py` and the **original** local `output/rich/*_result.mat` archive. A newly trained controller needs its own verification.
+Run `python verification/verify_radial.py` from the repository root with Python 3.10 or newer. The standard library suffices. The script checks parameter inequalities, bounds definite integrals by rational sums and writes [radial_bounds.csv](radial_bounds.csv). An optional `--cycle .` check requires `h5py` and the **original** local `data/legacy/rich/*_result.mat` files. The check also accepts the original `output/rich/` location in older checkouts. Neither directory is required for the bundled proof. A newly trained controller needs its own verification.
 
 ## Radial coordinates
 

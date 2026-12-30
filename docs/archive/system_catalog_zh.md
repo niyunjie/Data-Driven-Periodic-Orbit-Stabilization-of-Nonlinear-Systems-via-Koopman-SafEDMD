@@ -1,6 +1,6 @@
 # 当前数值实验系统目录
 
-> **原版资料**　本文对应旧版实验（代码 `6688efa`）。本轮结果见[中文导读](overview_zh.md)和[配对实验](method.md)。旧路径仅用于查档，新筛选结果写入 `output/v2/`。有限采样得到的小增益裕度只用于诊断。
+> **原版资料**　本文对应旧版实验（代码 `6688efa`）。本轮结果见[中文导读](../overview_zh.md)和[配对实验](../method.md)。旧模型和配图仅在本地 `data/legacy/` 保存。新筛选结果写入 `output/v2/`。有限采样得到的小增益裕度只用于诊断。
 >
 > **目标点修正**　旧 `forced_vdp` 参考点的零输入返回偏差约为 2.443，旧表对应行不能用于评价稳定化。修正后的独立对照中，八种策略各为 0/120。
 
@@ -12,11 +12,11 @@
 
 当前富实验总表：
 
-- `output/rich/results_summary_all.csv`
+- `data/legacy/rich/results_summary_all.csv`
 
 当前图像输出目录：
 
-- `output/rich/figures/`
+- `data/legacy/rich/figures/`
 
 ## 1. 总体概况
 
@@ -274,7 +274,7 @@ Rayleigh 系统形式为：
 - `schur = 0`
 - `smallGainMargin = -Inf`
 
-旧参考点不满足周期条件。更正后的实验见[配对实验](method.md)。
+旧参考点不满足周期条件。更正后的实验见[配对实验](../method.md)。
 
 ### 5.4 受迫响应类结果表
 
@@ -511,7 +511,7 @@ Lorenz 当前不是成功实验。虽然代码找到了一个 UPO，但局部模
 每个系统通常有 6 张图，位于：
 
 ```text
-output/rich/figures/<category>/
+data/legacy/rich/figures/<category>/
 ```
 
 图名格式：
@@ -528,8 +528,8 @@ output/rich/figures/<category>/
 全局图：
 
 ```text
-output/rich/figures/summary_success.png
-output/rich/figures/summary_success_by_category.png
+data/legacy/rich/figures/summary_success.png
+data/legacy/rich/figures/summary_success_by_category.png
 ```
 
 ## 10. 结论性说明

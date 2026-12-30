@@ -1,13 +1,13 @@
 # 图像说明与论文含义
 
-> **原版资料**　本文对应旧版实验（代码 `6688efa`）。本轮结果见[中文导读](overview_zh.md)和[配对实验](method.md)。旧路径仅用于查档，新筛选结果写入 `output/v2/`。有限采样得到的小增益裕度只用于诊断。
+> **原版资料**　本文对应旧版实验（代码 `6688efa`）。本轮结果见[中文导读](../overview_zh.md)和[配对实验](../method.md)。旧模型和配图仅在本地 `data/legacy/` 保存。新筛选结果写入 `output/v2/`。有限采样得到的小增益裕度只用于诊断。
 >
 > **目标点修正**　旧 `forced_vdp` 参考点的零输入返回偏差约为 2.443，旧表对应行不能用于评价稳定化。修正后的独立对照中，八种策略各为 0/120。
 
 本文档解释当前数值实验生成的各类图像。图像分为两层：
 
-- `output/rich/figures/`：主实验图。每个系统一组固定图，用于展示原系统、目标周期轨道、闭环收敛、控制输入、吸引半径和字典选择。
-- `output/supplemental/figures/`：补充实验图。跨系统展示数据量、噪声、饱和、吸引域和字典消融。
+- `data/legacy/rich/figures/`：主实验图。每个系统一组固定图，用于展示原系统、目标周期轨道、闭环收敛、控制输入、吸引半径和字典选择。
+- `data/legacy/supplemental/figures/`：补充实验图。跨系统展示数据量、噪声、饱和、吸引域和字典消融。
 
 阅读这些图时，核心问题是：原非线性系统在没有控制时是否偏离目标周期解；加入基于 SafEDMD/Poincare return 的反馈后，截面误差 `||xi_k||` 是否收敛到 0；理论指标和仿真结果是否一致。
 
@@ -15,7 +15,7 @@
 
 ### `summary_success.png`
 
-路径：`output/rich/figures/summary_success.png`
+路径：`data/legacy/rich/figures/summary_success.png`
 
 这张图比较每个系统的开环成功率和闭环成功率。
 
@@ -32,7 +32,7 @@
 
 ### `summary_success_by_category.png`
 
-路径：`output/rich/figures/summary_success_by_category.png`
+路径：`data/legacy/rich/figures/summary_success_by_category.png`
 
 这张图按类别汇总平均成功率。
 
@@ -56,10 +56,10 @@
 
 这些图按类别放在：
 
-- `output/rich/figures/unstable_cycles/`
-- `output/rich/figures/classical_oscillators/`
-- `output/rich/figures/forced_response/`
-- `output/rich/figures/chaotic_upo/`
+- `data/legacy/rich/figures/unstable_cycles/`
+- `data/legacy/rich/figures/classical_oscillators/`
+- `data/legacy/rich/figures/forced_response/`
+- `data/legacy/rich/figures/chaotic_upo/`
 
 ### `_original.png`
 
@@ -195,7 +195,7 @@
 
 ## 补充实验图
 
-补充实验图在 `output/supplemental/figures/` 中。它们不是展示单条轨迹，而是从统计角度回答“结果是否稳健”。
+补充实验图在 `data/legacy/supplemental/figures/` 中。它们不是展示单条轨迹，而是从统计角度回答“结果是否稳健”。
 
 ### 吸引域网格图：`basin_grid_*.png`
 

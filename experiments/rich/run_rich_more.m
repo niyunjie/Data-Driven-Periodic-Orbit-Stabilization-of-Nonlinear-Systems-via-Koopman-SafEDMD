@@ -1,6 +1,6 @@
 clear; clc;
 
-rootDir = fileparts(fileparts(mfilename('fullpath')));
+rootDir = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 addpath(genpath(fullfile(rootDir, 'src')));
 
 systems = {'unstable_hopf_slow', 'unstable_hopf_strong', 'unstable_hopf_reverse_shear', ...

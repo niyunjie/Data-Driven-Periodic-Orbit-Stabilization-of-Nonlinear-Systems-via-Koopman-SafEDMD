@@ -22,6 +22,10 @@ def require(condition, message):
 
 def from_project(root):
     import h5py
+    archive = root / "data" / "legacy" / "rich"
+    if not archive.is_dir():
+        archive = root / "output" / "rich"  # Original repository layout.
+    require(archive.is_dir(), "No original MAT archive. Omit --cycle to use the bundled coefficients.")
     text = (root / "src/systems/makeSystem.m").read_text(encoding="utf-8")
     cfg = (root / "src/config/defaultConfig.m").read_text(encoding="utf-8")
     clip = re.search(r"cfg\.vClip\s*=\s*([\d.]+);", cfg).group(1)
@@ -32,7 +36,7 @@ def from_project(root):
         p = dict(re.findall(r"'([^']+)', ([-0-9.]+)", fields))
         require(name == tag and F(p["r0"]) == F(p["inputGain"]) == 1, name)
         a, b = p.get("a", "1"), p.get("b", "1")
-        with h5py.File(root / "output/rich" / (name + "_result.mat"), "r") as f:
+        with h5py.File(archive / (name + "_result.mat"), "r") as f:
             def get(key):
                 return float(f["result/" + key][()].item())
             row = dict(system=name, alpha=p["alpha"], rOuter=p["rOuter"],

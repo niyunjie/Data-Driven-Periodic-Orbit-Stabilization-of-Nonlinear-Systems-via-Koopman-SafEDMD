@@ -1,7 +1,7 @@
 %RUN_SUPPLEMENT_DICTIONARY_ABLATION Compare candidate dictionaries saved in rich runs.
 
 clc;
-rootDir = fileparts(fileparts(mfilename('fullpath')));
+rootDir = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 addpath(genpath(fullfile(rootDir, 'src')));
 
 cfg = defaultConfig('rich', rootDir);

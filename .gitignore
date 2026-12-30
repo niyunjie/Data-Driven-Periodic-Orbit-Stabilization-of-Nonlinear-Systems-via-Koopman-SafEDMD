@@ -1,4 +1,9 @@
-output/
+# Generated MATLAB runs, local historical datasets and caches
+/output/
+/data/legacy/
+__pycache__/
+*.py[cod]
+.pytest_cache/
 
 # MATLAB autosaves and temporary files
 *.asv
@@ -6,6 +11,8 @@ output/
 *.mex*
 *.slxc
 *.fig
+slprj/
+codegen/
 
 # Local/editor state
 .DS_Store

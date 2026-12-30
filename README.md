@@ -68,6 +68,13 @@ python verification/check_results.py output/comparison
 - **Analysis.** For [eleven specified radial systems and frozen linear gains](verification/README.md), the known equations give $|\xi^+|\leq 0.45|\xi|$ on the listed intervals under ideal section feedback. This proof does not cover the demo policy, retrained gains or chaotic systems.
 - **Scope of SafEDMD.** The structured regression draws on [Strässer et al., SafEDMD](https://doi.org/10.1016/j.automatica.2025.112732) and the [authors' implementation](https://github.com/rstraesser/SafEDMD). Here return time may depend on state and input. The original fixed-time error analysis and robust synthesis are not assumed to transfer. [Kruse, Just and Starke](https://doi.org/10.1137/24M171303X) study direct trajectory-based gain design for periodic orbits.
 
+## Project layout
+
+- [src](src/) contains the model, control, simulation and plotting functions. [tests](tests/) contains the MATLAB test cases discovered by `run_tests`.
+- [experiments](experiments/) groups the single-system [quick runs](experiments/quick/), [system families](experiments/rich/) and [supplemental studies](experiments/supplemental/).
+- [results](results/) holds the comparison tables for this revision. [verification](verification/) contains the Python checks, frozen coefficients and proof. Fresh runs write to the ignored `output/` directory.
+- [docs](docs/) contains the methods and original MATLAB figures. [Original manuscript](docs/manuscript/) and [historical notes](docs/archive/) are kept separately. See the [中文目录说明](docs/file_structure_zh.md).
+
 ## Other experiments and the original manuscript
 
 The following MATLAB entry scripts can clear the workspace. Start them in a fresh session.
@@ -77,9 +84,9 @@ The following MATLAB entry scripts can clear the workspace. Start them in a fres
 | [run_quick.m](run_quick.m) | Three-system screening run with dictionary and gain selection. [Results](docs/quick_results_summary.md) |
 | [run_full.m](run_full.m) | Larger sample budgets for the three default systems |
 | [run_rich.m](run_rich.m) | The full catalogue of 28 systems in [makeSystem.m](src/systems/makeSystem.m) |
-| [Supplemental experiments](experiments/run_supplement_all.m) | Run after the rich suite for dictionary, saturation, basin, training-size and noise studies |
-| [Original Chinese manuscript](dynamic.pdf) | Chapters 3 and 4, retained for context. The matched comparison and subsequent corrections are documented separately. |
+| [Supplemental experiments](experiments/supplemental/run_supplement_all.m) | Run after the rich suite for dictionary, saturation, basin, training-size and noise studies |
+| [Original Chinese manuscript](docs/manuscript/dynamic.pdf) | Chapters 3 and 4, retained for context. The matched comparison and subsequent corrections are documented separately. |
 
-These screening runs use simulation to select gains and write under `output/v2/`. The [original 28-system tables](docs/rich_results_summary.md) describe an earlier protocol. The old forced Van der Pol reference failed a fixed-point check. Current code verifies every target before sampling. Positive sampled margins are diagnostics only.
+These screening runs use simulation to select gains and write under `output/v2/`. The [original 28-system tables](docs/archive/rich_results_summary.md) describe an earlier protocol. The old forced Van der Pol reference failed a fixed-point check. Current code verifies every target before sampling. Positive sampled margins are diagnostics only.
 
 [Apache License 2.0](LICENSE)
