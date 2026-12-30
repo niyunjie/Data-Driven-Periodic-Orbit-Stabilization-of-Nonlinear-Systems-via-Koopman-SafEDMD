@@ -1,6 +1,6 @@
 # 怎么运行和查看结果
 
-[中文导读](overview_zh.md) · [八种策略的推导](method.md) · [28 个系统清单](../results/catalog.csv) · [达标数](../results/followup.csv)
+[项目首页](../README.md) · [28 个系统清单](../results/catalog.csv) · [达标数](../results/followup.csv)
 
 ## 一个命令完成全部实验
 

@@ -2,7 +2,7 @@
 
 The single [run](../run.m) command includes this three-case screening stage. It produces figures, MAT files and a summary under `output/v2/quick/`. See the [saved CSV](../results/quick.csv) from MATLAB R2023b.
 
-The screening run uses held-out return data and short nonlinear simulations to select a dictionary and gain scale. It then evaluates open and closed loop on paired initial states. Success here uses the absolute error threshold. The [matched comparison](method.md) has a stricter endpoint and omits the gain sweep.
+The screening run uses held-out return data and short nonlinear simulations to select a dictionary and gain scale. It then evaluates open and closed loop on paired initial states. Success here uses the absolute error threshold. The [matched comparison](../README.md#evidence-across-28-cases) has a stricter endpoint and omits the gain sweep.
 
 | System | Dictionary | Gain scale | Open success | Closed success | Design spectral radius | Sampled margin |
 |---|---|---:|---:|---:|---:|---:|
