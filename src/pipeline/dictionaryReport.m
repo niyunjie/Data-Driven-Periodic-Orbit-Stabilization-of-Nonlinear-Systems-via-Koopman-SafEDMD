@@ -1,43 +1,19 @@
-%RUN_SUPPLEMENT_DICTIONARY_ABLATION Compare candidate dictionaries saved in rich runs.
-
-clc;
-rootDir = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-addpath(genpath(fullfile(rootDir, 'src')));
-
-cfg = defaultConfig('rich', rootDir);
-cfg.outputDir = fullfile(cfg.outputRoot, 'supplemental');
-cfg.figureDir = fullfile(cfg.outputDir, 'figures');
-ensureDir(cfg.outputDir);
-ensureDir(cfg.figureDir);
-tableDir = fullfile(cfg.outputDir, 'tables');
-ensureDir(tableDir);
-
-richDir = fullfile(cfg.outputRoot, 'rich');
-systems = {'unstable_hopf', 'unstable_hopf_strong', ...
-    'unstable_ellipse_skew_shear', 'forced_duffing_hard', ...
-    'forced_vdp', 'rossler_upo_c8', 'sprott_a_upo', ...
-    'lorenz_upo', 'halvorsen_upo'};
-
-rows = {};
-for s = 1:numel(systems)
-    sysName = systems{s};
-    resultFile = fullfile(richDir, [sysName '_result.mat']);
-    fprintf('\n[Dictionary ablation] %s\n', sysName);
-
-    if exist(resultFile, 'file') ~= 2
-        warning('Missing result file: %s', resultFile);
-        continue;
-    end
-
-    S = load(resultFile, 'result');
-    selectedLabel = string(S.result.selected.candidate.label);
-    candidates = S.result.candidateResults;
+function dictionaryReport(results,cfg)
+%DICTIONARYREPORT Report every screened candidate, including rejected ones.
+tableDir = fullfile(cfg.outputDir,'tables');
+rows = cell(1,sum(cellfun(@(base) numel(base.candidateResults),results)));
+index = 0;
+for s=1:numel(results)
+    base = results{s};
+    sysName = base.system.name;
+    selectedLabel = string(base.selected.candidate.label);
+    candidates = base.candidateResults;
 
     for c = 1:numel(candidates)
         item = candidates{c};
         row = struct();
         row.system = string(sysName);
-        row.category = string(S.result.system.category);
+        row.category = string(base.system.category);
         row.dictionary = string(item.candidate.label);
         row.selected = double(string(item.candidate.label) == selectedLabel);
         row.N = item.dict.N;
@@ -54,9 +30,10 @@ for s = 1:numel(systems)
         row.screenSmallGainMargin = item.theory.smallGainMargin;
         row.fullSmallGainMargin = NaN;
         if row.selected
-            row.fullSmallGainMargin = S.result.summary.smallGainMargin;
+            row.fullSmallGainMargin = base.summary.smallGainMargin;
         end
-        rows{end+1} = row; %#ok<SAGROW>
+        index = index+1;
+        rows{index} = row;
     end
 end
 
@@ -65,7 +42,7 @@ writetable(T, fullfile(tableDir, 'dictionary_ablation.csv'));
 save(fullfile(cfg.outputDir, 'dictionary_ablation.mat'), 'T', '-v7.3');
 
 plotDictionaryAblation(T, cfg.figureDir);
-disp(T);
+end
 
 function plotDictionaryAblation(T, figDir)
 systems = unique(string(T.system), 'stable');

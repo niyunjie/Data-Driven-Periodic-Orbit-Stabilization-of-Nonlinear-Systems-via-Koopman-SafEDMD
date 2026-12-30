@@ -1,7 +1,7 @@
 function sim = simulateClosedLoopMeasurementNoise(sys, dict, model, K, cfg, nTrials, nSteps, radius, seed, noiseLevel)
 %SIMULATECLOSEDLOOPMEASUREMENTNOISE Controller sees noisy section coordinates.
 
-rng(seed);
+rng(seed,'twister');
 norms = nan(nSteps + 1, nTrials);
 controls = nan(nSteps, nTrials);
 saturated = false(nSteps, nTrials);

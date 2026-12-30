@@ -4,7 +4,7 @@ function noisy = addDatasetNoise(data, sys, level, seed, applyValidation)
 if nargin < 5
     applyValidation = false;
 end
-rng(seed);
+rng(seed,'twister');
 noisy = data;
 sigmaTrain = level * max(sys.trainRadius, eps);
 sigmaVal = level * max(sys.testRadius, eps);

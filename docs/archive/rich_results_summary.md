@@ -8,17 +8,7 @@
 
 ## 运行入口
 
-当前脚本按实验类别运行和重建新结果，配置与这份历史记录存在差异。
-
-- `experiments/rich/run_rich_unstable_cycles.m`
-- `experiments/rich/run_rich_classical.m`
-- `experiments/rich/run_rich_forced.m`
-- `experiments/rich/run_rich_chaotic.m`
-- `experiments/rich/run_rich_chaotic_extra.m`
-- `experiments/rich/run_rich_more.m`
-- `experiments/rich/rebuild_rich_summary.m`
-
-主要结果文件：
+目前在仓库根目录输入 `run`，会自动完成四类系统的筛选并重建汇总。历史数据的配置与本轮有差异。下列路径对应原版归档。
 
 - `data/legacy/rich/results_summary_all.csv`
 - `data/legacy/rich/*_result.mat`

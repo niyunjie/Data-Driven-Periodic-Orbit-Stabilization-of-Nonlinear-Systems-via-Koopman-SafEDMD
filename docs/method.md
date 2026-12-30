@@ -1,6 +1,6 @@
 # What changes when the measured state is lifted again?
 
-[Project](../README.md) · [Summary CSV](../results/comparison.csv) · [All rollouts](../results/trials.csv) · [Reproduction script](../run_comparison.m)
+[Project](../README.md) · [Summary CSV](../results/comparison.csv) · [All rollouts](../results/trials.csv) · [Reproduction script](../run.m)
 
 ## 1. Define the target before learning
 
@@ -33,7 +33,7 @@ $$
 | `tangent` | Same as `quadratic` | Design on the leading state block and apply $K_x\xi$ |
 | `tangent_projected` | Same as `quadratic` | Correct the tangent input with the nonlinear terms |
 
-The [additive baselines](../src/model/fitReturnBaseline.m) distinguish the effect of staged fitting from the effect of bilinear terms. The [gain routine](../src/control/designController.m) considers SISO pole placement and iterative discrete LQR and selects the valid candidate with smaller nominal spectral radius. It has a coordinate-based fallback. The comparison uses the base gain without a gain-scale sweep. The separate `run_quick`, `run_full` and `run_rich` screening suites use nonlinear rollouts to choose dictionaries and scales.
+The [additive baselines](../src/model/fitReturnBaseline.m) distinguish the effect of staged fitting from the effect of bilinear terms. The [gain routine](../src/control/designController.m) considers SISO pole placement and iterative discrete LQR and selects the valid candidate with smaller nominal spectral radius. It has a coordinate-based fallback. The comparison uses the base gain without a gain-scale sweep. The subsequent screening stages use nonlinear rollouts to choose dictionaries and scales.
 
 ### Three different spectral radii
 
@@ -71,7 +71,9 @@ Since $h=O(\|\xi\|^2)$ and $b-b_0=O(\|\xi\|)$, the correction is second order ne
 
 ## 3. Reproduce the comparison
 
-Run `[summary,trials] = run_comparison();` in MATLAB. The [comparison code](../src/analysis/compareReturnModels.m) reuses the same data within each system and seed. Adding the tangent policies was motivated by exploratory seeds **41, 137, 503**. The table below uses **701, 1009, 2027** only. Both groups are retained in the CSVs. The section derivative diagnostics were added to explain the outcomes. They were excluded from training and tuning.
+Enter `run` in MATLAB from the repository root. Read `output/comparison/summary.csv` and `trials.csv` for the new run. The [comparison code](../src/analysis/compareReturnModels.m) reuses the same data within each system and seed. Adding the tangent policies was motivated by exploratory seeds **41, 137, 503**. The follow-up counts use **701, 1009, 2027** only. Both groups are retained in the CSVs. The section derivative diagnostics were added to explain the outcomes. They were excluded from training and tuning.
+
+The [catalog](../results/catalog.csv) records section dimension, observed return time, orientation, target defect and scales for all 28 cases. The following five entries correspond to the original note. In the fixed-time case the positive speed is the phase rate. The separate Thomas search found no converged point on the chosen section and is excluded from the benchmark.
 
 | System | Section dimension | Training radius | Test radius | Escape radius | Absolute tolerance for success | Input scale $\beta$ |
 |---|---:|---:|---:|---:|---:|---:|
@@ -88,15 +90,38 @@ Run `[summary,trials] = run_comparison();` in MATLAB. The [comparison code](../s
 
 ## 4. Results on follow-up seeds
 
-Each cell counts strict successes out of 120 matched initial states. The columns follow the CSV method order.
+Each cell counts strict successes out of 120 matched initial states. The [machine-readable table](../results/followup.csv) groups the 28 cases in the same order as the catalog. Related parameter variants share a model family.
 
 | System | Open | Joint | Staged | Bilinear | Projected | Quadratic | Tangent | Tangent projected |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Hopf | 0 | 120 | 120 | 120 | 120 | 0 | 120 | 120 |
-| Skewed ellipse with shear | 0 | 120 | 120 | 120 | 120 | 0 | 120 | 120 |
-| Rössler | 0 | 120 | 120 | 120 | 120 | 0 | 120 | 120 |
-| Halvorsen | 0 | 67 | 67 | 64 | 70 | 0 | 59 | 69 |
-| Forced Van der Pol | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `unstable_hopf` | 0 | 120 | 120 | 120 | 120 | 0 | 120 | 120 |
+| `unstable_hopf_shear` | 0 | 120 | 120 | 120 | 120 | 0 | 120 | 120 |
+| `unstable_hopf_fast` | 0 | 120 | 120 | 120 | 120 | 0 | 120 | 120 |
+| `unstable_hopf_slow` | 0 | 120 | 120 | 120 | 120 | 3 | 120 | 120 |
+| `unstable_hopf_strong` | 0 | 120 | 120 | 120 | 120 | 0 | 120 | 120 |
+| `unstable_hopf_reverse_shear` | 0 | 120 | 120 | 120 | 120 | 0 | 120 | 120 |
+| `unstable_ellipse` | 0 | 120 | 120 | 120 | 120 | 0 | 120 | 120 |
+| `unstable_ellipse_shear` | 0 | 120 | 120 | 120 | 120 | 0 | 120 | 120 |
+| `unstable_ellipse_flat` | 0 | 120 | 120 | 120 | 120 | 0 | 120 | 120 |
+| `unstable_ellipse_skew` | 0 | 120 | 120 | 120 | 120 | 0 | 120 | 120 |
+| `unstable_ellipse_skew_shear` | 0 | 120 | 120 | 120 | 120 | 0 | 120 | 120 |
+| `van_der_pol` | 120 | 120 | 120 | 120 | 120 | 120 | 120 | 120 |
+| `van_der_pol_mu05` | 120 | 120 | 120 | 120 | 120 | 120 | 120 | 120 |
+| `van_der_pol_mu2` | 120 | 120 | 120 | 120 | 120 | 120 | 120 | 120 |
+| `rayleigh` | 120 | 120 | 120 | 120 | 120 | 120 | 120 | 120 |
+| `rayleigh_mu2` | 120 | 120 | 120 | 120 | 120 | 120 | 120 | 120 |
+| `forced_duffing` | 120 | 120 | 120 | 120 | 120 | 120 | 120 | 120 |
+| `forced_duffing_hard` | 120 | 120 | 120 | 120 | 120 | 120 | 120 | 120 |
+| `forced_duffing_soft` | 120 | 120 | 120 | 120 | 120 | 120 | 120 | 120 |
+| `forced_vdp` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `forced_pendulum` | 120 | 120 | 120 | 120 | 120 | 120 | 120 | 120 |
+| `lorenz_upo` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `rossler_upo` | 0 | 120 | 120 | 120 | 120 | 0 | 120 | 120 |
+| `rossler_upo_c6` | 0 | 120 | 120 | 120 | 120 | 2 | 120 | 120 |
+| `rossler_upo_c8` | 0 | 120 | 120 | 120 | 120 | 0 | 120 | 120 |
+| `rossler_upo_a15` | 0 | 120 | 120 | 120 | 120 | 110 | 120 | 120 |
+| `halvorsen_upo` | 0 | 67 | 67 | 64 | 70 | 0 | 59 | 69 |
+| `sprott_a_upo` | 0 | 120 | 120 | 120 | 120 | 0 | 120 | 120 |
 
 ### Rössler as a diagnostic example
 
@@ -112,11 +137,15 @@ The first four numbers are arithmetic means of the three seed-level metrics, and
 
 The quadratic predictor reduces one-step error relative to the joint linear baseline. With the full gain, its fitted section derivative already shows expansion. This warning is visible without differentiating the plant. The tangent design recovers the same success count as the linear baseline. Both methods using a correction have the same local derivative as their uncorrected versions.
 
-For **all 15** full-lift fits on the five systems and three follow-up seeds, the design radius was below one while both section radii were above one. This is a retrospective diagnostic of these fits. A fitted section radius below one is insufficient too. With tangent feedback on forced Van der Pol the mean fitted section radius is 0.131 and the simulated value is 3.267. Halving the finite-difference step changed every saved simulated radius by less than $3\times10^{-6}$ in absolute value. This checks step sensitivity within the same numerical simulator.
+### What changes with 28 cases
+
+Of 84 full quadratic designs across the three follow-up seeds, 81 had a design radius below one. For **48 of those 81**, both the fitted section and the simulated section had a radius above one. These include all 15 fits from the original five cases. For 33 the two section radii were below one. Three additional designs exceeded one on all three metrics.
+
+Section diagnostics can also miss a poor plant model. With tangent feedback on forced Van der Pol the mean fitted section radius is 0.131 and the simulated value is 3.267. Across all six splits, halving the finite-difference step changed the simulated radii by at most 0.00632 in absolute value, with the largest change on Lorenz. None crossed one when the step was halved. This is a sensitivity check within the same simulator. The open Sprott A radius is numerically close to one and should be interpreted with care.
 
 ### Limits of the comparison
 
-On **Halvorsen**, correcting the tangent command converted ten failures to successes and lost no previously successful starts. Escapes nevertheless increased from 19 to 21. The projected state-coordinate model reached 70 successes and 16 escapes. Across **forced Van der Pol** all methods escaped on every follow-up start. These observations concern three fitted controllers per method and system. The 120 starts per row share training sets and controllers. They cannot establish a population success rate or universal method ranking.
+On **Halvorsen**, correcting the tangent command converted ten failures to successes and lost no previously successful starts. Escapes nevertheless increased from 19 to 21. The projected state-coordinate model reached 70 successes and 16 escapes. Across **forced Van der Pol** all methods escaped on every follow-up start. **Lorenz** also yielded no strict successes, although some trials finished without escaping. Nine cases already achieved 120/120 in open loop. Joint linear and corrected tangent feedback both reached 120/120 on 25 cases. Their total counts differed by just two starts on Halvorsen. These observations concern three fitted controllers per method and system. The 120 starts per row share training sets and controllers. They cannot establish a population success rate or universal method ranking.
 
 ## 5. Scope of the stability argument
 

@@ -1,7 +1,7 @@
 function out = subsampleDataset(data, nPerControl, seed)
 %SUBSAMPLEDATASET Take an equal-size subset from each training control.
 
-rng(seed);
+rng(seed,'twister');
 controls = unique(data.trainV);
 trainXi = [];
 trainEta = [];

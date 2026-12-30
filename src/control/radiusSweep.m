@@ -1,5 +1,5 @@
-function sweep = runRadiusSweep(sys, dict, model, K, cfg)
-%RUNRADIUSSWEEP Estimate local attraction behavior over initial radii.
+function sweep = radiusSweep(sys, dict, model, K, cfg)
+%RADIUSSWEEP Estimate local attraction behavior over initial radii.
 
 scales = cfg.radiusScales(:)';
 radii = sys.testRadius * scales;

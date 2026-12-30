@@ -2,7 +2,7 @@ function sim = simulateClosedLoop(sys, dict, model, K, cfg, nTrials, nSteps, rad
 %SIMULATECLOSEDLOOP Run true nonlinear closed-loop return simulations.
 
 if nargin < 11, policy = @(z) K*z; end
-rng(seed);
+rng(seed,'twister');
 norms = nan(nSteps + 1, nTrials);
 controls = nan(nSteps, nTrials);
 saturated = false(nSteps, nTrials);

@@ -1,11 +1,5 @@
-function returns = run_demo()
-%RUN_DEMO Learn one controller from scratch and trace eight true returns.
-root = fileparts(mfilename('fullpath'));
-oldPath = path;
-state = rng;
-restorePath = onCleanup(@() path(oldPath)); %#ok<NASGU>
-restoreRng = onCleanup(@() rng(state)); %#ok<NASGU>
-addpath(genpath(fullfile(root,'src')));
+function returns = hopfDemo(root)
+%HOPFDEMO Learn one controller from scratch and trace eight true returns.
 cfg = defaultConfig('rich',root);
 cfg.seed = 41;
 sys = makeSystem('unstable_hopf',cfg);

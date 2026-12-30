@@ -30,7 +30,7 @@ data.valAttempts = valAttempts;
 end
 
 function [Xi, Eta, V, attempts] = collectReturns(sys, cfg, nWanted, radius, vSampler, seed)
-rng(seed);
+rng(seed,'twister');
 Xi = zeros(sys.q, nWanted);
 Eta = zeros(sys.q, nWanted);
 V = zeros(1, nWanted);

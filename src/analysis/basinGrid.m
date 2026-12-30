@@ -1,5 +1,5 @@
-function basin = runBasinGrid(result, cfg, gridN, radiusScale, seed)
-%RUNBASINGRID Evaluate open/closed success on a deterministic section grid.
+function basin = basinGrid(result, cfg, gridN, radiusScale, seed)
+%BASINGRID Evaluate open/closed success on a deterministic section grid.
 
 if nargin < 3; gridN = 31; end
 if nargin < 4; radiusScale = 1.5; end
@@ -20,7 +20,7 @@ if sys.q == 1
         'closedFinal', closedFinal, 'openFinal', openFinal, ...
         'closedEscape', closedEscape, 'openEscape', openEscape);
 else
-    rng(seed);
+    rng(seed,'twister');
     x = linspace(-radius, radius, gridN);
     y = linspace(-radius, radius, gridN);
     closedSuccess = false(gridN, gridN);

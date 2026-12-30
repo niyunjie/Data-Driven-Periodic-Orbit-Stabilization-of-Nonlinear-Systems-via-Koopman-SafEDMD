@@ -1,7 +1,7 @@
 function sim = simulateOpenLoop(sys, cfg, nTrials, nSteps, radius, seed)
 %SIMULATEOPENLOOP Run uncontrolled return simulations for comparison.
 
-rng(seed);
+rng(seed,'twister');
 norms = nan(nSteps + 1, nTrials);
 escaped = false(1, nTrials);
 success = false(1, nTrials);

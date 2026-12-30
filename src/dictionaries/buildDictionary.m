@@ -1,7 +1,7 @@
 function dict = buildDictionary(Xi, sys, cand, seed)
 %BUILDDICTIONARY Identity + polynomial + RBF dictionary, all zero at xi=0.
 
-rng(seed);
+rng(seed,'twister');
 dict = struct();
 dict.q = sys.q;
 dict.radius = sys.trainRadius;

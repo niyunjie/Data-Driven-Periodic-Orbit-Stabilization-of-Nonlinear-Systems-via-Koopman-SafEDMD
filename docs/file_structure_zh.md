@@ -1,51 +1,48 @@
-# 项目结构与运行入口
+# 怎么运行和查看结果
 
-[项目首页](../README.md) · [中文导读](overview_zh.md) · [研究简介](research_brief.pdf) · [方法与结果](method.md)
+[中文导读](overview_zh.md) · [八种策略的推导](method.md) · [28 个系统清单](../results/catalog.csv) · [达标数](../results/followup.csv)
 
-所有路径均以仓库根目录为起点。MATLAB 会在运行时定位 `src/`。在多个研究项目共用的工作区，直接进入本仓库运行即可，避免将其他项目的同名函数一起加入 MATLAB 路径。
+## 一个命令完成全部实验
 
-## 运行和复核
-
-| 目的 | 入口 | 产物 |
-|---|---|---|
-| 验证安装与数值行为 | [run_tests](../run_tests.m) | MATLAB 运行 [tests](../tests/) 中的六项测试 |
-| 观察 Hopf 的反馈效果 | [run_demo](../run_demo.m) | `output/demo/` 下的原版风格相图、误差图和逐次返回值 |
-| 重跑五系统配对实验 | [run_comparison](../run_comparison.m) | `output/comparison/summary.csv` 和 `trials.csv` |
-| 运行三个系统的快速筛选 | [run_quick](../run_quick.m) | `output/v2/quick/`，见[快速实验结果](quick_results_summary.md) |
-| 提高三个默认系统的采样预算 | [run_full](../run_full.m) | `output/v2/full/` |
-| 运行全部 28 个系统的筛选 | [run_rich](../run_rich.m) | `output/v2/rich/`，供补充实验读取 |
-
-筛选脚本可能清空 MATLAB 工作区。配对实验与筛选实验的训练预算、增益选择和成功标准不同，比较时应分别引用。
-
-## 代码
-
-- [src/config](../src/config/) 和 [src/systems](../src/systems/) 定义实验参数、微分方程、目标点和截面。
-- [src/data](../src/data/) 检查目标点并采集返回数据。[src/dictionaries](../src/dictionaries/) 和 [src/model](../src/model/) 构造特征、拟合并验证模型。
-- [src/control](../src/control/) 设计控制器，执行开闭环仿真与采样诊断。[src/analysis](../src/analysis/) 进行配对比较、数值线性化和补充研究。
-- [src/plotting](../src/plotting/) 保留原始 MATLAB 绘图方式。[src/utils](../src/utils/) 提供汇总、统计和文件操作函数。
-
-[experiments/quick](../experiments/quick/) 提供单系统快速入口。[experiments/rich](../experiments/rich/) 按系统族分组，也可以[根据单系统结果重建汇总](../experiments/rich/rebuild_rich_summary.m)。补充实验依赖当前版本的 `run_rich` 输出。
+在 MATLAB 中将当前文件夹设为含有 [run.m](../run.m) 的仓库根目录，输入
 
 ```matlab
-run('experiments/quick/run_quick_hopf.m')
-% 运行完整筛选后再做字典、输入限幅、吸引域、样本量和噪声实验
-run_rich
-run('experiments/supplemental/run_supplement_all.m')
+run
 ```
 
-## 数据和文档
+入口没有实验模式参数。它会按下表依次执行，从源码和方程生成数据，无需历史模型。全量运行包含 672 次补充重训，可能持续数小时。现场演示可以直接打开[原始相图](figures/phase.png)、[逐次返回](../results/demo.csv)和[配对结果图](figures/followup.png)。
 
-| 位置 | 内容 | 是否随仓库提供 |
+| 顺序 | 内容 | 输出 |
 |---|---|---|
-| [results](../results/) | 本版基准 CSV，含 9,600 条逐次试验记录 | 是 |
-| [verification](../verification/) | 核查脚本、径向系统固定增益、界和证明 | 是 |
-| [docs/figures](figures/) | 首页与英文简介引用的四张图 | 是 |
-| [docs/manuscript](manuscript/) | [中文原稿第 3、4 章](manuscript/dynamic.pdf)与[配套讲解](manuscript/chapter3_4_talk_guide.md) | 是 |
-| [docs/archive](archive/) | [历史筛选表](archive/rich_results_summary.md)、[补充实验](archive/supplemental_results_summary.md)和[旧版图解](archive/figure_guide_zh.md) | 是 |
-| `data/legacy/` | 原始 28 个模型、图表及补充实验，保留用于历史复核 | 本地归档 |
-| `output/` | MATLAB 新运行产生的图像、表格和模型，可重新生成 | 本地生成 |
+| 1 | 单元测试、Hopf 学习和八次返回演示 | `output/demo/` |
+| 2 | 28 个目标的坐标、返回时间和方向检查，八策略同初值对照，Thomas 候选单列 | `output/comparison/` |
+| 3 | 全部 28 个算例的字典、反馈增益和半径扫描 | `output/v2/rich/` |
+| 4 | Hopf、Van der Pol、受迫 Duffing 在小预算和大预算下的复核 | `output/v2/quick/` 和 `output/v2/full/` |
+| 5 | 28 例字典消融，10 例吸引域网格，4 例控制饱和，12 例反馈测量噪声 | `output/v2/supplemental/` |
+| 6 | 12 例、6 档训练量、8 档训练噪声，每档 4 次重训 | `output/v2/supplemental/` |
 
-任何新检出都可以从 [results](../results/) 和 [verification](../verification/) 直接复核。只在对照旧版 MAT 文件时需要本地归档和 `h5py`。执行下列命令使用 Python 3.10 及以上版本的标准库。
+## 中断和复核
+
+- `output/status.txt` 记录本次入口到达的阶段。完成全部阶段才写入 `COMPLETE`。若中断，重新输入 `run`。测试、目标检查和汇总会重做，已完成的数值任务从 `output/checkpoints/` 恢复。改动相关数值代码、配置或 MATLAB 版本会使对应的缓存失效。
+- 已在 MATLAB R2023b 验证。并行工具箱可用时，程序复用线程池或新建最多 8 个线程。没有并行工具箱时自动串行计算。程序只关闭自己创建的池，退出时恢复搜索路径和随机数状态。
+- 当前目录中的 `run.m` 与 MATLAB 自带命令同名。常规 `run('脚本路径.m')` 调用仍在调用者工作区执行。切换项目时只加载需要的项目目录，尤其不要递归添加整个研究工作区。
+- 补充实验采用[预设的系统和档位](../src/pipeline/supplementPlan.m)。数据不足 640 个样本时按每档实际可用量截取，表中同时写入 `samplePerControl` 和 `actualPerControl`。反馈测量噪声与训练快照噪声分别统计。
+
+## 如何读表
+
+| 数据 | 用途 |
+|---|---|
+| [系统参数](../results/catalog.csv) | 每个算例的截面维度、穿越方向上的速度或外部相位速度、实测返回时间、目标误差及实验范围 |
+| [后续三组种子](../results/followup.csv) | 每个算例每种策略满分 120。无逃逸并同时满足绝对容差和相对误差条件 |
+| [六组种子汇总](../results/comparison.csv) · [53,760 条轨迹](../results/trials.csv) | `system + seed + method` 定位一组，`trial` 定位初值。`reducedCount` 是严格达标数 |
+| [168 个字典候选](../results/dictionaries.csv) · [140 组半径扫描](../results/radius.csv) | 每例六个字典、五档初始半径。`selected` 标记入选字典，`selectionSuccess` 来自筛选初值 |
+| [28 例筛选](../results/rich.csv) · [小预算](../results/quick.csv) · [大预算](../results/full.csv) | 额外仿真选择字典和增益。这里的 `closedSuccess` 使用绝对阈值，参见[筛选说明](quick_results_summary.md) |
+
+[源码](../src/) 中的 [pipeline](../src/pipeline/) 负责调度、检查点和输出。[系统方程](../src/systems/makeSystem.m)、[返回映射](../src/data/poincareReturn.m)、[主对照](../src/analysis/compareReturnModels.m)、[筛选](../src/analysis/screenSystem.m)和[原版绘图](../src/plotting/plotSystemResults.m)分别维护。[测试](../tests/)随入口自动执行。
+
+随仓库保存的 [results](../results/) 为固定快照。新计算只写 `output/`。[中文论文原稿第 3、4 章](manuscript/dynamic.pdf)和[历史表](archive/rich_results_summary.md)保留原研究背景。`data/legacy/` 是本地历史模型与图表，独立于本版计算。
+
+在仓库根目录用 Python 3.10 及以上的标准库可以另外核查已保存的轨迹、计数和 11 个固定增益的[解析界](../verification/README.md)。
 
 ```sh
 python verification/check_results.py

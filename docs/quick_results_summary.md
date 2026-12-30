@@ -1,6 +1,6 @@
 # Three-system screening run
 
-Run `run_quick` in MATLAB from the repository root. This script clears the MATLAB workspace. It produces figures, MAT files and a summary under `output/v2/quick/`. See the [saved CSV](../results/quick.csv) from MATLAB R2023b.
+The single [run](../run.m) command includes this three-case screening stage. It produces figures, MAT files and a summary under `output/v2/quick/`. See the [saved CSV](../results/quick.csv) from MATLAB R2023b.
 
 The screening run uses held-out return data and short nonlinear simulations to select a dictionary and gain scale. It then evaluates open and closed loop on paired initial states. Success here uses the absolute error threshold. The [matched comparison](method.md) has a stricter endpoint and omits the gain sweep.
 
@@ -12,4 +12,4 @@ The screening run uses held-out return data and short nonlinear simulations to s
 
 Only the Hopf case switches from zero to full success. The other two targets already attract their uncontrolled starts under this criterion. Each margin uses 60 deterministic probes, including boundary points. A finite set of probes cannot establish a uniform error bound. The margin depends on the chosen weights and should not rank systems.
 
-For the underlying computations see [candidate selection](../src/control/evaluateGainScales.m), [diagnostic checks](../src/control/checkTheory.m) and [nonlinear evaluation](../src/runSingleSystem.m).
+For the underlying computations see [candidate selection](../src/control/evaluateGainScales.m), [diagnostic checks](../src/control/checkTheory.m) and [nonlinear evaluation](../src/analysis/screenSystem.m).
