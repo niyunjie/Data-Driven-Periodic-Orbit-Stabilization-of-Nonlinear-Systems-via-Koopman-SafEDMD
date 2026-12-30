@@ -1,5 +1,7 @@
 # 项目文件结构说明
 
+> **原版资料**　本文对应旧版实验（代码 `6688efa`）。本轮结果见[中文导读](overview_zh.md)和[配对实验](method.md)。旧路径仅用于查档，新筛选结果写入 `output/v2/`。有限采样得到的小增益裕度只用于诊断。
+
 这个目录现在按“实验入口、核心源码、结果输出、论文说明”四层组织。旧的 `src/studies` 和 `experiments/studies` 已经删除；后续补充实验统一沿用 `src/analysis` 和 `experiments/run_supplement_*.m`。
 
 ## 顶层文件

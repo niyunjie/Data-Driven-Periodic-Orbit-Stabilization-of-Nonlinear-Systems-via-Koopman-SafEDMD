@@ -1,0 +1,59 @@
+% !TeX program = pdflatex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{tgpagella}
+\usepackage[scale=0.97]{sourcesans}
+\usepackage{amsmath,graphicx,booktabs,xcolor,microtype}
+\usepackage[top=15mm,bottom=14mm,left=18mm,right=18mm]{geometry}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{172B40}
+\definecolor{blue}{HTML}{005F9E}
+\definecolor{slate}{HTML}{445C70}
+\definecolor{line}{HTML}{B4C7D5}
+\hypersetup{colorlinks=true,urlcolor=blue,pdftitle={Stabilizing periodic orbits from return data},pdfauthor={Yunjie Ni}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newcommand{\head}[1]{\par\vspace{7pt}{\sffamily\bfseries\fontsize{13}{15}\selectfont\color{blue}#1\par}\vspace{3pt}}
+\newcommand{\divider}{\par{\color{line}\hrule height 0.7pt}\par}
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\color{slate} YUNJIE NI \hfill NONLINEAR CONTROL \quad / \quad RESEARCH NOTE}\par
+\vspace{5pt}\divider\vspace{9pt}
+{\sffamily\bfseries\fontsize{26}{29}\selectfont Stabilizing periodic orbits from return data\par}
+\vspace{4pt}
+{\sffamily\fontsize{13}{16}\selectfont\color{blue}Can a more accurate predictor produce a worse feedback controller?\par}
+\vspace{8pt}
+For an autonomous orbit, I care about the path, regardless of phase. At a Poincar\'e section I measure the offset $\xi$ from a target crossing and hold an input until the next return. While trajectory-based methods can learn gains directly [2], I fit a bilinear return map inspired by SafEDMD [1]. Return times can vary with state and input, so the fixed-time error guarantee needs a separate argument.
+\par\vspace{7pt}
+\noindent\includegraphics[width=.483\linewidth]{figures/phase.png}\hfill
+\includegraphics[width=.483\linewidth]{figures/convergence.png}
+\par\vspace{2pt}
+{\sffamily\small\color{slate}\textbf{Hopf example.} Five initial offsets approach the unit circle. For $\xi_0=0.15$, the eighth return has absolute error $0.993$ without feedback and $1.10\times10^{-6}$ with feedback, near the numerical integration floor.\par}
+\head{Where the feedback is designed matters}
+I lift the section state to $z=\Phi(\xi)$ by adding degree-two monomials, then fit $z^+=Az+B_0v+\widetilde Bzv$. A full gain $v=Kz$ gives the design matrix $M=A+B_0K$. But each crossing supplies a new state and I recompute its features. With $C=[I\;0]$ extracting the state, $D\Phi(0)=C^\top$, so the fitted section derivative is $CMC^\top$. I also design a gain directly on this tangent space.
+\head{A controlled comparison on a R\"ossler orbit}
+Each of three follow-up seeds supplies 240 training returns, 120 validation returns and 40 shared test starts. Success requires no escape over 12 returns and a final error below both $0.06$ and one tenth of the starting error. The first four numeric columns are means across seeds.
+\par\vspace{4pt}
+{\sffamily\small
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\textbf{Feedback design} & \textbf{RMSE} & \textbf{Design $\rho$} & \textbf{Section $\rho$} & \textbf{Simulated $\rho$} & \textbf{Success}\\
+\midrule
+Joint linear fit & 0.0547 & 0.005 & 0.005 & 0.132 & 120/120\\
+Quadratic fit, full lift gain & 0.0414 & 0.183 & \textbf{1.531} & \textbf{1.544} & 0/120\\
+Quadratic fit, tangent gain & 0.0414 & 0.006 & 0.006 & 0.014 & 120/120\\
+Tangent gain with input correction & 0.0414 & 0.006 & 0.006 & 0.014 & 120/120\\
+\bottomrule
+\end{tabular*}\par}
+\vspace{3pt}
+{\sffamily\small\color{slate}RMSE measures one-step state prediction error. The radii refer to the design matrix, the fitted section derivative and the simulated nonlinear return (finite differences). The last three rows share one predictor per seed.\par}
+\head{What the evidence supports}
+On R\"ossler the fitted section derivative already reveals the expansion missed by the full lift. The tangent gain matched the linear baseline. On Halvorsen the input correction raised tangent successes from 59 to 69 out of 120, while escapes rose from 19 to 21. All methods failed on forced Van der Pol. Separately, the known equations of eleven radial models give $|\xi^+|\le0.45|\xi|$ on specified intervals for frozen linear gains.
+\vfill
+\divider\vspace{5pt}
+{\sffamily\fontsize{9.4}{11.4}\selectfont\color{slate}
+[1] R. Str\"asser et al., \href{https://doi.org/10.1016/j.automatica.2025.112732}{SafEDMD}, \textit{Automatica} 185 (2026), 112732.\hfill
+\href{https://github.com/niyunjie/Data-Driven-Periodic-Orbit-Stabilization-of-Nonlinear-Systems-via-Koopman-SafEDMD}{Project repository}\par
+[2] N. Kruse, W. Just and J. Starke, \href{https://doi.org/10.1137/24M171303X}{Trajectory-Based Stabilization of Periodic Orbits} (2025).\par}
+\end{document}

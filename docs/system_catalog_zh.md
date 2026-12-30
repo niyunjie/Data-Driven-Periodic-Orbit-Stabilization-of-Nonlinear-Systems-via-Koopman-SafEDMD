@@ -1,5 +1,9 @@
 # 当前数值实验系统目录
 
+> **原版资料**　本文对应旧版实验（代码 `6688efa`）。本轮结果见[中文导读](overview_zh.md)和[配对实验](method.md)。旧路径仅用于查档，新筛选结果写入 `output/v2/`。有限采样得到的小增益裕度只用于诊断。
+>
+> **目标点修正**　旧 `forced_vdp` 参考点的零输入返回偏差约为 2.443，旧表对应行不能用于评价稳定化。修正后的独立对照中，八种策略各为 0/120。
+
 本文档说明当前 MATLAB 仿真实验库中包含的全部系统、每类系统的设计目的、动力学特点、实验状态，以及它们在论文中的建议用途。
 
 当前系统定义位置：
@@ -20,17 +24,17 @@
 
 | 类别 | 数量 | 定位 | 当前结论 |
 |---|---:|---|---|
-| `unstable_cycles` | 11 | 主证据系统 | 全部开环不稳定、闭环稳定，理论诊断全部通过 |
+| `unstable_cycles` | 11 | 主证据系统 | 全部开环不稳定、闭环稳定，采样诊断全部通过 |
 | `classical_oscillators` | 5 | 经典振子补充实验 | 开环本身已有稳定周期解，闭环也稳定，适合作为适用性补充 |
 | `forced_response` | 5 | 受迫系统 stroboscopic 截面实验 | 4 个成功，`forced_vdp` 作为诊断失败保留 |
-| `chaotic_upo` | 7 | 混沌吸引子内不稳定周期轨道实验 | Rossler 系列 4 个通过，Sprott A 仿真成功但证书不足，Halvorsen/Lorenz 为挑战或失败诊断 |
+| `chaotic_upo` | 7 | 混沌吸引子内不稳定周期轨道实验 | Rossler 系列 4 个通过，Sprott A 仿真成功但采样裕度为负，Halvorsen/Lorenz 为挑战或失败诊断 |
 
 从论文叙述角度，最重要的是：
 
 1. `unstable_cycles` 是主结果，因为这些系统的目标周期轨道开环不稳定，闭环之后被稳定。
 2. Rossler 系列 UPO 是高级结果，因为它说明方法可以稳定混沌吸引子中的某些不稳定周期轨道，并且不是单一参数偶然成功。
 3. `classical_oscillators` 和成功的 `forced_response` 是补充结果，用来说明方法在常见非线性振荡系统上也可运行。
-4. `lorenz_upo`、`halvorsen_upo`、`forced_vdp` 不应放进正结果表，而应放在讨论或局限性部分；`sprott_a_upo` 可作为仿真补充，但不能作为理论证书正例。
+4. `lorenz_upo`、`halvorsen_upo`、`forced_vdp` 不应放进正结果表，而应放在讨论或局限性部分；`sprott_a_upo` 可作为仿真补充，但不能作为采样诊断正例。
 
 ## 2. 实验判据说明
 
@@ -42,7 +46,7 @@
 | `closedSuccess` | 闭环返回仿真是否收敛到目标周期轨道或截面不动点 |
 | `rhoAK` | 名义提升闭环矩阵 \(A_K=A+B_0K\) 的谱半径 |
 | `schur` | `rhoAK < 1` 是否成立 |
-| `smallGainMargin` | Lyapunov 小增益诊断裕度，正值表示当前估计下理论条件通过 |
+| `smallGainMargin` | Lyapunov 小增益诊断裕度，正值表示在有限采样下得到正裕度 |
 | `valXiRmse` | 截面坐标的一步验证误差 |
 
 一个系统作为正结果时，至少应满足：
@@ -262,7 +266,7 @@ Rayleigh 系统形式为：
 |---|---|---|
 | `forced_vdp` | 受迫 Van der Pol 响应 | 诊断失败，不作为正结果 |
 
-`forced_vdp` 当前失败的表现是：
+旧版 `forced_vdp` 使用了无效参考点，下列数值仅供追溯。
 
 - `closedSuccess = 0`
 - `openSuccess = 0`
@@ -270,7 +274,7 @@ Rayleigh 系统形式为：
 - `schur = 0`
 - `smallGainMargin = -Inf`
 
-它说明当前选择的 stroboscopic 固定点和局部模型不适合直接作为稳定周期响应的正实验。这个系统应放在局限性或诊断部分，而不是放进主结果。
+旧参考点不满足周期条件。更正后的实验见[配对实验](method.md)。
 
 ### 5.4 受迫响应类结果表
 
@@ -364,7 +368,7 @@ Sprott A 系统形式为：
 
 解释：
 
-Sprott A 的闭环仿真是成功的，误差曲线也明显下降。但它的小增益裕度为负，因此不能作为“理论诊断通过”的正结果。它适合用来说明：闭环仿真成功并不等价于满足第 4 章的 Lyapunov 充分条件。
+Sprott A 的闭环仿真是成功的，误差曲线也明显下降。但它的小增益裕度为负，因此不能作为“采样诊断通过”的正结果。它适合用来说明：闭环仿真成功并不等价于满足第 4 章的 Lyapunov 充分条件。
 
 ### 6.3 Halvorsen UPO
 
@@ -458,7 +462,7 @@ Lorenz 当前不是成功实验。虽然代码找到了一个 UPO，但局部模
 
 ## 7. 全部系统汇总表
 
-| 类别 | 系统名 | 中文定位 | 开环 | 闭环 | 理论诊断 | 建议用途 |
+| 类别 | 系统名 | 中文定位 | 开环 | 闭环 | 采样诊断 | 建议用途 |
 |---|---|---|---:|---:|---|---|
 | `unstable_cycles` | `unstable_hopf` | 基础不稳定圆形周期轨道 | 失败 | 成功 | 通过 | 主结果 |
 | `unstable_cycles` | `unstable_hopf_shear` | 带剪切不稳定圆形周期轨道 | 失败 | 成功 | 通过 | 主结果 |
@@ -493,14 +497,14 @@ Lorenz 当前不是成功实验。虽然代码找到了一个 UPO，但局部模
 
 建议第 5 章按以下顺序写：
 
-1. 先介绍统一实验流程：Poincare 截面采样、字典构造、SafEDMD 拟合、反馈设计、理论诊断、非线性闭环验证。
+1. 先介绍统一实验流程：Poincare 截面采样、字典构造、SafEDMD 拟合、反馈设计、采样诊断、非线性闭环验证。
 2. 详细展示 `unstable_hopf`，作为最清楚的主例子。
 3. 展示 `unstable_ellipse_skew` 或 `unstable_ellipse_skew_shear`，说明方法不依赖圆形轨道。
 4. 给出 11 个 `unstable_cycles` 的总表，作为主要统计证据。
 5. 展示 `rossler_upo`，作为混沌吸引子 UPO 的高级正结果。
 6. 给出 Rossler 参数族表格：`rossler_upo_c6`、`rossler_upo_c8`、`rossler_upo_a15`。
 7. 展示 Duffing、pendulum、Van der Pol、Rayleigh 作为补充适用性实验。
-8. 在讨论中说明 `lorenz_upo`、`halvorsen_upo`、`forced_vdp` 的失败原因，并说明 `sprott_a_upo` 是仿真成功但理论证书不足的中间案例。
+8. 在讨论中说明 `lorenz_upo`、`halvorsen_upo`、`forced_vdp` 的失败原因，并说明 `sprott_a_upo` 是仿真成功但采样裕度为负的中间案例。
 
 ## 9. 每个系统对应的图
 
@@ -544,4 +548,4 @@ output/rich/figures/summary_success_by_category.png
 
 更谨慎的扩展结论是：
 
-> 对混沌吸引子中的 UPO，方法在 Rossler 参数族上形成了 4 个理论诊断通过的正结果；Sprott A 在仿真上成功但证书不足；Halvorsen 和 Lorenz 当前配置下失败或部分失败。这说明方法有潜力处理混沌 UPO，但需要目标 UPO 附近存在清楚的局部返回分支、足够好的模型误差界和足够的控制能力。
+> 对混沌吸引子中的 UPO，方法在 Rossler 参数族上形成了 4 个采样诊断通过的正结果；Sprott A 在仿真上成功但采样裕度为负；Halvorsen 和 Lorenz 当前配置下失败或部分失败。这说明方法有潜力处理混沌 UPO，但需要目标 UPO 附近存在清楚的局部返回分支、足够好的模型误差界和足够的控制能力。
