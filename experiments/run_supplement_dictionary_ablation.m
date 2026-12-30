@@ -5,14 +5,14 @@ rootDir = fileparts(fileparts(mfilename('fullpath')));
 addpath(genpath(fullfile(rootDir, 'src')));
 
 cfg = defaultConfig('rich', rootDir);
-cfg.outputDir = fullfile(rootDir, 'output', 'supplemental');
+cfg.outputDir = fullfile(cfg.outputRoot, 'supplemental');
 cfg.figureDir = fullfile(cfg.outputDir, 'figures');
 ensureDir(cfg.outputDir);
 ensureDir(cfg.figureDir);
 tableDir = fullfile(cfg.outputDir, 'tables');
 ensureDir(tableDir);
 
-richDir = fullfile(rootDir, 'output', 'rich');
+richDir = fullfile(cfg.outputRoot, 'rich');
 systems = {'unstable_hopf', 'unstable_hopf_strong', ...
     'unstable_ellipse_skew_shear', 'forced_duffing_hard', ...
     'forced_vdp', 'rossler_upo_c8', 'sprott_a_upo', ...

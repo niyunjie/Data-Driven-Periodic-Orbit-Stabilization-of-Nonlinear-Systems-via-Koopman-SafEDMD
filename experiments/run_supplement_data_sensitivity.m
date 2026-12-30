@@ -4,7 +4,7 @@ rootDir = fileparts(fileparts(mfilename('fullpath')));
 addpath(genpath(fullfile(rootDir, 'src')));
 
 cfg = defaultConfig('rich', rootDir);
-cfg.outputDir = fullfile(rootDir, 'output', 'supplemental');
+cfg.outputDir = fullfile(cfg.outputRoot, 'supplemental');
 cfg.figureDir = fullfile(cfg.outputDir, 'figures');
 cfg.nSelectTrials = 12;
 cfg.nTheorySamples = 80;
@@ -25,7 +25,7 @@ matFile = fullfile(cfg.outputDir, 'data_sensitivity.mat');
 T = readExistingTable(csvFile);
 
 for s = 1:numel(systems)
-    S = load(fullfile(rootDir, 'output', 'rich', [systems{s} '_result.mat']), 'result');
+    S = load(fullfile(cfg.outputRoot, 'rich', [systems{s} '_result.mat']), 'result');
     base = S.result;
     sys = base.system;
     fprintf('\nData sensitivity: %s\n', sys.name);
@@ -44,6 +44,7 @@ for s = 1:numel(systems)
             row.samplePerControl = n;
             row.repeat = r;
             row.actualTrainSamples = size(dataSub.trainXi, 2);
+            row.actualPerControl = row.actualTrainSamples / numel(cfg.trainControls);
             T = appendRow(T, row);
             writetable(T, csvFile);
             save(matFile, 'T', 'systems', 'sampleCounts', 'nRepeats', '-v7.3');
@@ -53,7 +54,7 @@ for s = 1:numel(systems)
     end
 end
 
-plotSupplementTables(T, cfg.figureDir, 'data_sensitivity', 'samplePerControl', ...
+plotSupplementTables(T, cfg.figureDir, 'data_sensitivity', 'actualPerControl', ...
     {'closedSuccess', 'valXiRmse', 'smallGainMargin', 'rhoAK'}, 'system');
 save(matFile, 'T', 'systems', 'sampleCounts', 'nRepeats', '-v7.3');
 disp(T);
@@ -72,7 +73,7 @@ end
 end
 
 function T = normalizeTextColumns(T)
-names = {'system', 'category', 'label', 'dictionary'};
+names = {'system', 'category', 'label', 'dictionary', 'diagnosticStatus'};
 for i = 1:numel(names)
     if ismember(names{i}, T.Properties.VariableNames)
         T.(names{i}) = string(T.(names{i}));

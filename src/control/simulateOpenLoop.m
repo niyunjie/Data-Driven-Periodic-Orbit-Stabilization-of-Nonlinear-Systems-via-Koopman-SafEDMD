@@ -6,9 +6,11 @@ norms = nan(nSteps + 1, nTrials);
 escaped = false(1, nTrials);
 success = false(1, nTrials);
 example = [];
+firstXi = nan(sys.q,nTrials);
 
 for j = 1:nTrials
     xi = sampleSectionXi(sys.q, radius, 1);
+    firstXi(:,j) = xi;
     norms(1, j) = norm(xi);
     xiSeq = nan(sys.q, nSteps + 1);
     xiSeq(:, 1) = xi;
@@ -34,6 +36,7 @@ end
 controls = zeros(nSteps, nTrials);
 saturated = false(nSteps, nTrials);
 sim = packSimulation(norms, controls, saturated, escaped, success, example);
+sim.firstXi = firstXi;
 end
 
 function sim = packSimulation(norms, controls, saturated, escaped, success, example)

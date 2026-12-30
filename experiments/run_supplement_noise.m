@@ -4,7 +4,7 @@ rootDir = fileparts(fileparts(mfilename('fullpath')));
 addpath(genpath(fullfile(rootDir, 'src')));
 
 cfg = defaultConfig('rich', rootDir);
-cfg.outputDir = fullfile(rootDir, 'output', 'supplemental');
+cfg.outputDir = fullfile(cfg.outputRoot, 'supplemental');
 cfg.figureDir = fullfile(cfg.outputDir, 'figures');
 cfg.nSelectTrials = 12;
 cfg.nTheorySamples = 80;
@@ -27,7 +27,7 @@ Ttrain = readExistingTable(trainCsv);
 Tmeas = readExistingTable(measCsv);
 
 for s = 1:numel(systems)
-    S = load(fullfile(rootDir, 'output', 'rich', [systems{s} '_result.mat']), 'result');
+    S = load(fullfile(cfg.outputRoot, 'rich', [systems{s} '_result.mat']), 'result');
     base = S.result;
     sys = base.system;
     fprintf('\nNoise robustness: %s\n', sys.name);
@@ -66,6 +66,10 @@ for s = 1:numel(systems)
         row.noiseLevel = level;
         row.repeat = 0;
         row.noiseType = string('feedback_measurement');
+        if level > 0
+            row.diagnosticStatus = "not_evaluated_with_noise";
+            row.smallGainMargin = NaN;
+        end
         row.closedSuccess = sim.successRate;
         row.closedEscape = sim.escapeRate;
         row.closedMedianFinal = sim.medianFinalNorm;
@@ -100,7 +104,7 @@ end
 end
 
 function T = normalizeTextColumns(T)
-names = {'system', 'category', 'label', 'dictionary', 'noiseType'};
+names = {'system', 'category', 'label', 'dictionary', 'noiseType', 'diagnosticStatus'};
 for i = 1:numel(names)
     if ismember(names{i}, T.Properties.VariableNames)
         T.(names{i}) = string(T.(names{i}));

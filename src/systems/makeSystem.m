@@ -111,6 +111,7 @@ switch lower(name)
     otherwise
         error('Unknown system: %s', name);
 end
+sys.targetDefect = checkReturnTarget(sys, cfg);
 end
 
 function sys = makeUnstableHopf(cfg, name, label, params, inputScale, trainRadius, testRadius)
@@ -259,7 +260,8 @@ end
 function sys = makeForcedVdp(cfg, name, label, params, inputScale, trainRadius, testRadius)
 period = 2*pi/params.omega;
 ode = @(t, x, u) forcedVdpOde(t, x, u, params);
-p = findStroboscopicFixedPoint(ode, [2.0; 0; 0], period, cfg);
+% The period-one solution is repelling. Forward transients do not locate it.
+p = forcedVdpPeriodicPoint(ode, period, cfg);
 
 sys = baseSystem(name, label, 'forced_response', 2, 3);
 sys.p = [p(1); p(2); 0];
@@ -511,9 +513,8 @@ bestTarget = struct('score', Inf, 's', coords(:, 1), 'residual', Inf, ...
 for m = 1:maxReturnCount
     s0 = coords(:, closeCandidates(m).i);
     [sTry, residualTry, periodTry, okTry] = refineSectionPeriodicPoint(ode, s0, section, direction, m, cfg);
-    if ~okTry
-        sTry = s0;
-        [~, residualTry, periodTry] = sectionReturnMap(ode, sTry, section, direction, m, cfg);
+    if ~okTry || ~isfinite(residualTry)
+        continue;
     end
     score = residualTry + 1e-3 * m;
     if residualTry < 1e-7
@@ -524,8 +525,13 @@ for m = 1:maxReturnCount
             'period', periodTry, 'returnCount', m, ...
             'closeDistance', closeCandidates(m).dist, 'ok', okTry);
     end
+    % Every later candidate has score >= 1e-3*(m+1).
+    if bestTarget.score <= 1e-3*(m+1), break; end
 end
 
+if ~bestTarget.ok
+    error('cycle:NoPeriodicPoint','No converged periodic point on this section.');
+end
 target = struct();
 target.point = section.point + section.basis * bestTarget.s;
 target.returnCount = bestTarget.returnCount;
@@ -542,7 +548,8 @@ x = X(end, :)';
 
 crossings = zeros(3, nCross);
 count = 0;
-while count < nCross
+for attempt = 1:(10*nCross)
+    if count == nCross, break; end
     f0 = ode(0, x, 0);
     xStart = x + 1e-7 * f0 / max(norm(f0), 1e-12);
     optsEvent = odeset('RelTol', cfg.odeRelTol, 'AbsTol', cfg.odeAbsTol, ...
@@ -555,6 +562,9 @@ while count < nCross
         count = count + 1;
         crossings(:, count) = x;
     end
+end
+if count < nCross
+    error('cycle:NoCrossings','Only %d of %d section crossings found.',count,nCross);
 end
 end
 
@@ -683,9 +693,41 @@ function p = findStroboscopicFixedPoint(ode, x0, period, cfg)
 x = x0(:);
 opts = odeset('RelTol', cfg.odeRelTol, 'AbsTol', cfg.odeAbsTol);
 for k = 1:120
-    [~, X] = ode45(@(t, y) ode(t, y, 0), [0, period], x, opts);
+    [t, X] = ode45(@(t, y) ode(t, y, 0), [0, period], x, opts);
+    assert(t(end)==period,'cycle:PartialPeriod','Integration stopped before one period.');
     x = X(end, :)';
     x(3) = 0;
 end
 p = x;
+end
+
+function p = forcedVdpPeriodicPoint(ode, period, cfg)
+% Backward iteration supplies a seed for this particular forced oscillator.
+% Refine it against the forward map with the same tolerances as training.
+opts = odeset('RelTol',1e-11,'AbsTol',1e-13);
+p = zeros(3,1);
+for k = 1:22
+    [t,X] = ode45(@(t,x) ode(t,x,0),[0,-period],p,opts);
+    assert(t(end)==-period,'cycle:PartialPeriod','Backward shooting failed.');
+    p = [X(end,1:2)';0];
+end
+opts = odeset('RelTol',cfg.odeRelTol,'AbsTol',cfg.odeAbsTol);
+for k = 1:8
+    r = defect(p);
+    if norm(r)<1e-11, return; end
+    J = zeros(2);
+    for i = 1:2
+        h = zeros(3,1); h(i) = 1e-5;
+        J(:,i) = (defect(p+h)-defect(p-h))/(2*h(i));
+    end
+    assert(rcond(J)>1e-12,'cycle:SingularShooting','Singular shooting Jacobian.');
+    p(1:2) = p(1:2) - J\r;
+end
+assert(norm(defect(p))<1e-9,'cycle:NoPeriodicPoint','Period-one shooting did not converge.');
+
+    function residual = defect(x)
+        [ts,Y] = ode45(@(t,z) ode(t,z,0),[0,period],x,opts);
+        assert(ts(end)==period,'cycle:PartialPeriod','Forward shooting failed.');
+        residual = Y(end,1:2)'-x(1:2);
+    end
 end

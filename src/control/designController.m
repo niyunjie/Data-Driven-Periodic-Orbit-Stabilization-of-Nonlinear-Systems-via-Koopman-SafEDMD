@@ -102,4 +102,5 @@ for k = 1:cfg.riccatiMaxIter
         return;
     end
 end
+ok = false; % An iteration cutoff is not Riccati convergence.
 end

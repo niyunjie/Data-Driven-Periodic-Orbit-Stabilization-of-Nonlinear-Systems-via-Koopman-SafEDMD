@@ -23,7 +23,8 @@ try
             xEnd(3) = 0;
         end
         eta = sys.stateToXi(xEnd);
-        ok = all(isfinite(eta));
+        % ode45 may stop with a warning and still return a finite partial path.
+        ok = all(isfinite(eta)) && abs(T(end)-sys.period) <= 16*eps(max(1,sys.period));
         if keepTrajectory
             traj = struct('T', T, 'X', X, 'v', vNorm);
         end

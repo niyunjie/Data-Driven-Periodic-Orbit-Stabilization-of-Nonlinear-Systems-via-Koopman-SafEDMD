@@ -43,7 +43,7 @@ sim.escaped = escaped;
 sim.success = success;
 sim.successRate = mean(success);
 sim.escapeRate = mean(escaped);
-sim.saturationRate = mean(saturated(:));
+sim.saturationRate = nnz(saturated) / max(1, nnz(isfinite(controls)));
 if isempty(validFinal)
     sim.medianFinalNorm = Inf;
 else

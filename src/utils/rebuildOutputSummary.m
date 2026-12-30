@@ -8,7 +8,8 @@ if nargin < 2
     rootDir = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 end
 
-outDir = fullfile(rootDir, 'output', mode);
+cfg = defaultConfig(mode, rootDir);
+outDir = cfg.outputDir;
 files = dir(fullfile(outDir, '*_result.mat'));
 rows = {};
 results = {};
@@ -32,7 +33,6 @@ summary = sortrows(summary, {'category', 'system'});
 writetable(summary, fullfile(outDir, 'results_summary_all.csv'));
 save(fullfile(outDir, 'results_all.mat'), 'summary', 'results', '-v7.3');
 
-cfg = defaultConfig(mode, rootDir);
 plotSuiteSummary(summary, cfg);
 writeCombinedRadiusSweeps(results, outDir);
 end

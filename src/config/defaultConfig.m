@@ -4,7 +4,9 @@ function cfg = defaultConfig(mode, rootDir)
 cfg = struct();
 cfg.mode = char(mode);
 cfg.rootDir = rootDir;
-cfg.outputDir = fullfile(rootDir, 'output', cfg.mode);
+% Do not mix archived pre-check targets or previous screening scores with new runs.
+cfg.outputRoot = fullfile(rootDir, 'output', 'v2');
+cfg.outputDir = fullfile(cfg.outputRoot, cfg.mode);
 cfg.figureDir = fullfile(cfg.outputDir, 'figures');
 cfg.seed = 42;
 cfg.systemNames = {'unstable_hopf', 'van_der_pol', 'forced_duffing'};

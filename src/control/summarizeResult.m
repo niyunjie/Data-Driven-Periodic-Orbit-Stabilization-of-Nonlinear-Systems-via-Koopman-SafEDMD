@@ -22,4 +22,9 @@ summary.schur = double(best.theory.isSchur);
 summary.smallGainMargin = best.theory.smallGainMargin;
 summary.cbarK = best.theory.cbarK;
 summary.epsRho = best.theory.epsRho;
+summary.targetDefect = sys.targetDefect;
+summary.diagnosticStatus = best.theory.status;
+summary.probeCount = best.theory.probeCount;
+summary.invalidProbes = best.theory.invalidProbes;
+summary.maxInputBound = best.theory.maxInputBound;
 end

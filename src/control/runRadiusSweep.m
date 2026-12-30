@@ -14,7 +14,7 @@ for i = 1:numel(radii)
     closed = simulateClosedLoop(sys, dict, model, K, cfg, cfg.nRadiusTrials, ...
         sys.nSteps, radii(i), cfg.seed + 700 + i, false);
     open = simulateOpenLoop(sys, cfg, cfg.nRadiusTrials, sys.nSteps, ...
-        radii(i), cfg.seed + 800 + i);
+        radii(i), cfg.seed + 700 + i);
     closedSuccess(i) = closed.successRate;
     openSuccess(i) = open.successRate;
     closedFinal(i) = closed.medianFinalNorm;

@@ -4,17 +4,18 @@ function data = sampleDataset(sys, cfg)
 trainXi = [];
 trainEta = [];
 trainV = [];
+trainAttempts = zeros(size(cfg.trainControls));
 
 for c = 1:numel(cfg.trainControls)
     v = cfg.trainControls(c);
-    [Xi, Eta, V] = collectReturns(sys, cfg, sys.nTrainPerControl, sys.trainRadius, ...
+    [Xi, Eta, V, trainAttempts(c)] = collectReturns(sys, cfg, sys.nTrainPerControl, sys.trainRadius, ...
         @(n) v * ones(1, n), cfg.seed + 10*c);
     trainXi = [trainXi, Xi]; %#ok<AGROW>
     trainEta = [trainEta, Eta]; %#ok<AGROW>
     trainV = [trainV, V]; %#ok<AGROW>
 end
 
-[valXi, valEta, valV] = collectReturns(sys, cfg, sys.nVal, sys.trainRadius, ...
+[valXi, valEta, valV, valAttempts] = collectReturns(sys, cfg, sys.nVal, sys.trainRadius, ...
     @(n) (2 * rand(1, n) - 1) * cfg.validationControlMax, cfg.seed + 77);
 
 data = struct();
@@ -24,9 +25,11 @@ data.trainV = trainV;
 data.valXi = valXi;
 data.valEta = valEta;
 data.valV = valV;
+data.trainAttempts = trainAttempts;
+data.valAttempts = valAttempts;
 end
 
-function [Xi, Eta, V] = collectReturns(sys, cfg, nWanted, radius, vSampler, seed)
+function [Xi, Eta, V, attempts] = collectReturns(sys, cfg, nWanted, radius, vSampler, seed)
 rng(seed);
 Xi = zeros(sys.q, nWanted);
 Eta = zeros(sys.q, nWanted);

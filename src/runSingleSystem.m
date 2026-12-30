@@ -37,7 +37,7 @@ fprintf('Selected dictionary %s, gain scale %.2f.\n', best.candidate.label, best
 best.theory = checkTheory(sys, best.dict, best.model, best.K, cfg, true);
 closed = simulateClosedLoop(sys, best.dict, best.model, best.K, cfg, ...
     sys.nTrials, sys.nSteps, sys.testRadius, cfg.seed + 301, true);
-open = simulateOpenLoop(sys, cfg, sys.nTrials, sys.nSteps, sys.testRadius, cfg.seed + 302);
+open = simulateOpenLoop(sys, cfg, sys.nTrials, sys.nSteps, sys.testRadius, cfg.seed + 301);
 radiusSweep = runRadiusSweep(sys, best.dict, best.model, best.K, cfg);
 
 result = struct();
@@ -57,6 +57,6 @@ writeRadiusSweep(result, cfg);
 
 fprintf('Final closed-loop success %.2f, open-loop success %.2f, median final %.3e.\n', ...
     result.summary.closedSuccess, result.summary.openSuccess, result.summary.closedMedianFinal);
-fprintf('Theory: Schur=%d, small-gain margin=%.3e, closed residual coeff=%.3e.\n', ...
-    result.summary.schur, result.summary.smallGainMargin, result.summary.cbarK);
+fprintf('Sampled diagnostic %s | Schur=%d, margin=%.3e, residual ratio=%.3e.\n', ...
+    best.theory.status, result.summary.schur, result.summary.smallGainMargin, result.summary.cbarK);
 end

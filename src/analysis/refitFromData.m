@@ -30,7 +30,7 @@ best = chooseBestCandidate(candidateResults);
 best.theory = checkTheory(sys, best.dict, best.model, best.K, cfg, opts.estimateResidual);
 closed = simulateClosedLoop(sys, best.dict, best.model, best.K, cfg, ...
     opts.nTrials, opts.nSteps, opts.radius, opts.seed, false);
-open = simulateOpenLoop(sys, cfg, opts.nTrials, opts.nSteps, opts.radius, opts.seed + 1);
+open = simulateOpenLoop(sys, cfg, opts.nTrials, opts.nSteps, opts.radius, opts.seed);
 
 result = struct();
 result.system = sys;
